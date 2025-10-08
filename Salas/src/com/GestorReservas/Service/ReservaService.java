@@ -5,8 +5,7 @@ import com.GestorReservas.dao.ReservaDAO;
 import com.GestorReservas.dao.ReservaDAOImpl;
 import com.GestorReservas.Exception.*;
 import com.GestorReservas.Model.Reserva;
-import com.GestorReservas.dao.SalaDAO;
-import com.GestorReservas.dao.SalaDAOImpl;
+
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -27,6 +26,11 @@ public class ReservaService {
             }
             if (reserva.getHoraInicio().isAfter(reserva.getHoraFin()) || reserva.getHoraInicio().equals(reserva.getHoraFin())) {
                 throw new BadRequestException("The time range is invalid.");
+            }
+
+            java.time.LocalDateTime reservaDateTime = java.time.LocalDateTime.of(reserva.getFecha(), reserva.getHoraInicio());
+            if (reservaDateTime.isBefore(java.time.LocalDateTime.now())){
+                throw new BadRequestException("The Date range is invalid");
             }
             if (reservaDAO.findById(reserva.getIdReserva()) != null) {
                 throw new ConflictException("Reservation ID '" + reserva.getIdReserva() + "' already exists.");

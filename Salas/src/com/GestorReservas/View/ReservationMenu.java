@@ -8,22 +8,18 @@ public class ReservationMenu {
     private final ReservationController controller = new ReservationController();
 
     public void start() {
-        JOptionPane.showMessageDialog(null, "🚀 Welcome to the Room Reservation Manager!", "Welcome", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(null, "Welcome to the Room Reservation Manager!", "Welcome", JOptionPane.INFORMATION_MESSAGE);
 
         boolean exit = false;
         while (!exit) {
             try {
-                // 'choice' ahora será un String con el texto de la opción, no un número
                 Object choice = showMainMenu();
-
-                // Si el usuario cierra el diálogo, 'choice' será null
                 if (choice == null) {
                     exit = true;
                     JOptionPane.showMessageDialog(null, "Exiting the system...");
-                    continue; // Salta al siguiente ciclo para terminar
+                    continue;
                 }
 
-                // El switch ahora compara el texto de la opción seleccionada
                 switch (choice.toString()) {
                     // --- Reservas ---
                     case "Create Reservation": controller.createReservation(); break;
@@ -49,7 +45,6 @@ public class ReservationMenu {
         }
     }
 
-    // --- MÉTODO MODIFICADO ---
     private Object showMainMenu() {
         Object[] options = {
                 "Create Reservation",
@@ -60,7 +55,6 @@ public class ReservationMenu {
                 "List All Rooms",
                 "Exit"
         };
-        // Usamos showInputDialog para crear un menú desplegable
         return JOptionPane.showInputDialog(
                 null,
                 "Please select an option:",

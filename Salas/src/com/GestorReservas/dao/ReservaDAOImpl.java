@@ -3,7 +3,6 @@ package com.GestorReservas.dao;
 import com.GestorReservas.ConfigDB.DBConnection;
 import com.GestorReservas.Exception.DataAccessException;
 import com.GestorReservas.Model.Reserva;
-import com.GestorReservas.Model.Sala;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -80,7 +79,6 @@ public class ReservaDAOImpl implements ReservaDAO {
             throw new DataAccessException("Error deleting reservation with ID: " + idReserva, e);
         }
     }
-    // Añade este método completo a la clase
     @Override
     public List<Reserva> findByRoomId(String roomId) throws DataAccessException {
         List<Reserva> reservations = new ArrayList<>();

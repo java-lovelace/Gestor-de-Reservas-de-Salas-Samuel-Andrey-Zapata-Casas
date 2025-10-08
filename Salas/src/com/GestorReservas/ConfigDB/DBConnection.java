@@ -7,7 +7,7 @@ import java.sql.SQLException;
 
 public class DBConnection {
 
-    // --- Tus credenciales de Supabase ---
+    // --- Credenciales de Supabase ---
     private static final String DB_HOST = "";
     private static final String DB_PASSWORD = "";
     private static final String DB_PORT = "";

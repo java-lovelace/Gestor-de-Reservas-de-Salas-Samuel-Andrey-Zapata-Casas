@@ -20,7 +20,6 @@ public class Reserva {
         this.organizador = organizador;
     }
 
-    // Getters and Setters remain the same...
     public String getIdReserva() { return idReserva; }
     public void setIdReserva(String idReserva) { this.idReserva = idReserva; }
     public String getIdSala() { return idSala; }
