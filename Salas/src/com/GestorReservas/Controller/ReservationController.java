@@ -2,8 +2,9 @@ package com.GestorReservas.Controller;
 
 import com.GestorReservas.Exception.*;
 import com.GestorReservas.Model.Reserva;
+import com.GestorReservas.Model.Sala;
 import com.GestorReservas.Service.ReservaService;
-
+import com.GestorReservas.Service.SalaService;
 import javax.swing.JOptionPane;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -12,73 +13,106 @@ import java.util.List;
 
 public class ReservationController {
 
-    private final ReservaService service = new ReservaService();
+    private final ReservaService reservaService = new ReservaService();
+    private final SalaService salaService = new SalaService();
 
-    public void createReservation(String id, String roomId, String dateStr, String startTimeStr, String endTimeStr, String organizer) {
+    // --- Métodos de Reservas ---
+    public void createReservation() {
         try {
-            // Data validation and parsing is a controller/view concern
-            if (id == null || roomId == null || dateStr == null || startTimeStr == null || endTimeStr == null || organizer == null) {
-                return; // User cancelled an input dialog
-            }
+            String id = JOptionPane.showInputDialog("Enter Reservation ID (e.g., R001):");
+            if (id == null) return;
+            String roomId = JOptionPane.showInputDialog("Enter Room ID (e.g., A101):");
+            if (roomId == null) return;
+            String dateStr = JOptionPane.showInputDialog("Enter Date (YYYY-MM-DD):");
+            if (dateStr == null) return;
+            String startTimeStr = JOptionPane.showInputDialog("Enter Start Time (HH:MM):");
+            if (startTimeStr == null) return;
+            String endTimeStr = JOptionPane.showInputDialog("Enter End Time (HH:MM):");
+            if (endTimeStr == null) return;
+            String organizer = JOptionPane.showInputDialog("Enter Organizer's Name:");
+            if (organizer == null) return;
 
-            LocalDate date;
-            LocalTime startTime, endTime;
-            try {
-                date = LocalDate.parse(dateStr);
-                startTime = LocalTime.parse(startTimeStr);
-                endTime = LocalTime.parse(endTimeStr);
-            } catch (DateTimeParseException | IllegalArgumentException e) {
-                throw new BadRequestException("Invalid format for date or time. Use YYYY-MM-DD and HH:MM.");
-            }
+            LocalDate date = LocalDate.parse(dateStr);
+            LocalTime startTime = LocalTime.parse(startTimeStr);
+            LocalTime endTime = LocalTime.parse(endTimeStr);
 
             Reserva newReservation = new Reserva(id, roomId, date, startTime, endTime, organizer);
-            service.createReservation(newReservation);
-            JOptionPane.showMessageDialog(null, "✅ Reservation created successfully (201).", "Success", JOptionPane.INFORMATION_MESSAGE);
+            reservaService.createReservation(newReservation);
+            JOptionPane.showMessageDialog(null, " Reservation created successfully (201).", "Success", JOptionPane.INFORMATION_MESSAGE);
 
+        } catch (DateTimeParseException e) {
+            showError("Invalid Format", "The date or time format is incorrect. Please use YYYY-MM-DD and HH:MM.");
         } catch (Exception e) {
             handleException(e);
         }
     }
 
-
-    public void findReservation(String id) {
+    public void findReservation() {
         try {
+            String id = JOptionPane.showInputDialog("Enter the Reservation ID to find:");
             if (id == null || id.trim().isEmpty()) return;
-            Reserva reservation = service.findReservation(id);
-            JOptionPane.showMessageDialog(null, " Reservation Found:\n" + reservation.toString(), "Success", JOptionPane.INFORMATION_MESSAGE);
+            Reserva reservation = reservaService.findReservation(id);
+            JOptionPane.showMessageDialog(null, "Reservation Found:\n" + reservation.toString(), "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             handleException(e);
         }
     }
 
-    public void cancelReservation(String id) {
+    public void cancelReservation() {
         try {
+            String id = JOptionPane.showInputDialog("Enter the Reservation ID to cancel:");
             if (id == null || id.trim().isEmpty()) return;
-            service.cancelReservation(id);
-            JOptionPane.showMessageDialog(null, "✅ Reservation " + id + " has been cancelled.", "Success", JOptionPane.INFORMATION_MESSAGE);
+            reservaService.cancelReservation(id);
+            JOptionPane.showMessageDialog(null, "Reservation " + id + " has been cancelled.", "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             handleException(e);
         }
     }
 
-    public void listReservations(String dateStr, String roomId) {
+    public void findReservationsByRoomId() {
         try {
-            if (dateStr == null || roomId == null) return; // User cancelled
-
-            List<Reserva> reservations = service.listReservations(dateStr, roomId);
+            String roomId = JOptionPane.showInputDialog("Enter the Room ID to find reservations for:");
+            if (roomId == null || roomId.trim().isEmpty()) return;
+            List<Reserva> reservations = reservaService.findReservationsByRoomId(roomId);
             if (reservations.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "No reservations found with the applied filters.", "Information", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(null, "No reservations found for room '" + roomId + "'.", "Information", JOptionPane.INFORMATION_MESSAGE);
             } else {
-                StringBuilder list = new StringBuilder("--- Reservation List ---\n\n");
+                StringBuilder list = new StringBuilder("--- Reservations for Room " + roomId + " ---\n\n");
                 reservations.forEach(r -> list.append(r.toString()).append("\n"));
-                JOptionPane.showMessageDialog(null, list.toString(), "Reservations", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(null, list.toString(), "Room Reservations", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (Exception e) {
             handleException(e);
         }
     }
 
-    // Centralized exception handler for cleaner code
+    public void findSalaById() {
+        try {
+            String id = JOptionPane.showInputDialog("Enter the Room ID to find:");
+            if (id == null || id.trim().isEmpty()) return;
+            Sala sala = salaService.findSalaById(id);
+            JOptionPane.showMessageDialog(null, "Room Found:\n" + sala.toString(), "Success", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
+
+    public void findAllSalas() {
+        try {
+            List<Sala> salas = salaService.findAllSalas();
+            if (salas.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "No rooms found in the system.", "Information", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                StringBuilder list = new StringBuilder("--- Room List ---\n\n");
+                salas.forEach(s -> list.append(s.toString()).append("\n"));
+                JOptionPane.showMessageDialog(null, list.toString(), "All Rooms", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
+
+    // --- Manejador de Excepciones ---
     private void handleException(Exception e) {
         if (e instanceof BadRequestException) {
             showError("Error 400 - Bad Request", e.getMessage());
@@ -96,25 +130,5 @@ public class ReservationController {
 
     private void showError(String title, String message) {
         JOptionPane.showMessageDialog(null, message, title, JOptionPane.ERROR_MESSAGE);
-    }
-
-
-    public void findReservationsByRoomId() {
-        try {
-            String roomId = JOptionPane.showInputDialog("Enter the Room ID to find reservations for:");
-            if (roomId == null || roomId.trim().isEmpty()) return;
-
-            List<Reserva> reservations = service.findReservationsByRoomId(roomId);
-
-            if (reservations.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "No reservations found for room '" + roomId + "'.", "Information", JOptionPane.INFORMATION_MESSAGE);
-            } else {
-                StringBuilder list = new StringBuilder("--- Reservations for Room " + roomId + " ---\n\n");
-                reservations.forEach(r -> list.append(r.toString()).append("\n"));
-                JOptionPane.showMessageDialog(null, list.toString(), "Room Reservations", JOptionPane.INFORMATION_MESSAGE);
-            }
-        } catch (Exception e) {
-            handleException(e);
-        }
     }
 }

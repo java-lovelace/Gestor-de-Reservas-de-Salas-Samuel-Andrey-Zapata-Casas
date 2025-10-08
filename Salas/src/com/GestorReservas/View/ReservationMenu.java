@@ -12,24 +12,34 @@ public class ReservationMenu {
 
         boolean exit = false;
         while (!exit) {
-            // REQUISITO: Bloque try-catch-finally con un "finally" visible
             try {
-                int choice = showMainMenu();
+                // 'choice' ahora será un String con el texto de la opción, no un número
+                Object choice = showMainMenu();
 
-                switch (choice) {
-                    case 0: createReservation(); break;
-                    case 1: findReservation(); break;
-                    case 2: controller.findReservationsByRoomId(); break;
-                    case 3: listReservations(); break;
-                    case 4: cancelReservation(); break;
-                    case 5:
-                    case JOptionPane.CLOSED_OPTION:
+                // Si el usuario cierra el diálogo, 'choice' será null
+                if (choice == null) {
+                    exit = true;
+                    JOptionPane.showMessageDialog(null, "Exiting the system...");
+                    continue; // Salta al siguiente ciclo para terminar
+                }
+
+                // El switch ahora compara el texto de la opción seleccionada
+                switch (choice.toString()) {
+                    // --- Reservas ---
+                    case "Create Reservation": controller.createReservation(); break;
+                    case "Find Reservation by ID": controller.findReservation(); break;
+                    case "Find Reservations by Room": controller.findReservationsByRoomId(); break;
+                    case "Cancel Reservation": controller.cancelReservation(); break;
+                    // --- Salas ---
+                    case "Find Room by ID": controller.findSalaById(); break;
+                    case "List All Rooms": controller.findAllSalas(); break;
+                    // --- Salir ---
+                    case "Exit":
                         JOptionPane.showMessageDialog(null, "Exiting the system...");
-                        exit = true; // Salir del bucle
+                        exit = true;
                         break;
                 }
             } catch (Exception e) {
-                // Captura de seguridad por si algo se escapa del controlador
                 JOptionPane.showMessageDialog(null, "An unexpected error occurred: " + e.getMessage(), "Fatal Error", JOptionPane.ERROR_MESSAGE);
             } finally {
                 if (!exit) {
@@ -39,42 +49,26 @@ public class ReservationMenu {
         }
     }
 
-    private int showMainMenu() {
-        Object[] options = {"Create Reservation", "Find Reservation", "Find Reservations by Room","List Reservations", "Cancel Reservation", "Exit"};
-        return JOptionPane.showOptionDialog(null,
+    // --- MÉTODO MODIFICADO ---
+    private Object showMainMenu() {
+        Object[] options = {
+                "Create Reservation",
+                "Find Reservation by ID",
+                "Find Reservations by Room",
+                "Cancel Reservation",
+                "Find Room by ID",
+                "List All Rooms",
+                "Exit"
+        };
+        // Usamos showInputDialog para crear un menú desplegable
+        return JOptionPane.showInputDialog(
+                null,
                 "Please select an option:",
                 "Reservation Manager Menu",
-                JOptionPane.DEFAULT_OPTION,
                 JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-    }
-
-    private void createReservation() {
-        String id = JOptionPane.showInputDialog("Enter Reservation ID (e.g., R001):");
-        String roomId = JOptionPane.showInputDialog("Enter Room ID (e.g., A101):");
-        String dateStr = JOptionPane.showInputDialog("Enter Date (YYYY-MM-DD):");
-        String startTimeStr = JOptionPane.showInputDialog("Enter Start Time (HH:MM):");
-        String endTimeStr = JOptionPane.showInputDialog("Enter End Time (HH:MM):");
-        String organizer = JOptionPane.showInputDialog("Enter Organizer's Name:");
-
-        controller.createReservation(id, roomId, dateStr, startTimeStr, endTimeStr, organizer);
-    }
-
-    private void findReservation() {
-        String id = JOptionPane.showInputDialog("Enter the Reservation ID to find:");
-        controller.findReservation(id);
-    }
-
-    private void cancelReservation() {
-        String id = JOptionPane.showInputDialog("Enter the Reservation ID to cancel:");
-        controller.cancelReservation(id);
-    }
-
-    private void listReservations() {
-        String dateStr = JOptionPane.showInputDialog("Filter by date (YYYY-MM-DD) or leave empty to skip:");
-        String roomId = JOptionPane.showInputDialog("Filter by Room ID or leave empty to skip:");
-        controller.listReservations(dateStr, roomId);
+                null, // Icono por defecto
+                options, // El array de opciones
+                options[0] // La opción seleccionada por defecto
+        );
     }
 }

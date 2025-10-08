@@ -39,8 +39,8 @@ public class Sala {
     public String toString() {
         return "--- Sala ---" + '\n' +
                 "id:" + id + '\n' +
-                ", nombre:" + nombre + '\n' +
-                ", disponible:" + disponible
+                "nombre:" + nombre + '\n' +
+                "disponible:" + disponible
                 ;
     }
 }

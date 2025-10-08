@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 public class ReservaService {
     private ReservaDAO reservaDAO = new ReservaDAOImpl();
-    private SalaDAO salaDAO = new SalaDAOImpl();
+    private SalaService salaService = new SalaService();
 
 
     public void createReservation(Reserva reserva) {
@@ -31,10 +31,8 @@ public class ReservaService {
             if (reservaDAO.findById(reserva.getIdReserva()) != null) {
                 throw new ConflictException("Reservation ID '" + reserva.getIdReserva() + "' already exists.");
             }
-            Sala sala = salaDAO.findById(reserva.getIdSala());
-            if (sala == null) {
-                throw new NotFoundException("The selected room with ID '" + reserva.getIdSala() + "' does not exist.");
-            }
+
+            Sala sala = salaService.findSalaById(reserva.getIdSala());
             if (!sala.isDisponible()) {
                 throw new ConflictException("The selected room '" + sala.getNombre() + "' is not available for reservations (out of service).");
             }

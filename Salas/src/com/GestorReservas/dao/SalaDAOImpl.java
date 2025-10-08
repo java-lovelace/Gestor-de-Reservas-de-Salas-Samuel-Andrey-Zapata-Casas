@@ -1,49 +1,54 @@
 package com.GestorReservas.dao;
 
+import com.GestorReservas.ConfigDB.DBConnection;
 import com.GestorReservas.Exception.DataAccessException;
 import com.GestorReservas.Model.Sala;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 public class SalaDAOImpl implements SalaDAO {
-    private static final Map<String, Sala> salas = new ConcurrentHashMap<>();
 
-    public SalaDAOImpl() {
-        // Cargar las salas desde el CSV al iniciar
-        loadSalasFromCSV();
-    }
+    @Override
+    public Sala findById(String id) throws DataAccessException {
+        String sql = "SELECT * FROM salas WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-    private void loadSalasFromCSV() {
-        // REQUISITO: Uso de try-with-resources para asegurar que el lector se cierre
-        try (BufferedReader br = new BufferedReader(new FileReader("salas.csv"))) {
-            // Se salta la línea del encabezado (header)
-            String line = br.readLine();
-            while ((line = br.readLine()) != null) {
-                String[] values = line.split(",");
-                if (values.length == 3) {
-                    Sala sala = new Sala(values[0], values[1], Boolean.parseBoolean(values[2]));
-                    salas.put(sala.getId(), sala);
+            pstmt.setString(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return new Sala(
+                            rs.getString("id"),
+                            rs.getString("nombre"),
+                            rs.getBoolean("disponible")
+                    );
                 }
             }
-        } catch (IOException e) {
-            // En una aplicación real, esto podría lanzar una excepción de inicialización
-            System.err.println("Error reading salas.csv: " + e.getMessage());
+        } catch (SQLException e) {
+            throw new DataAccessException("Error finding room with ID: " + id, e);
         }
+        return null;
     }
 
     @Override
-    public Sala findById(String id) {
-        return salas.get(id);
-    }
+    public List<Sala> findAll() throws DataAccessException {
+        List<Sala> salas = new ArrayList<>();
+        String sql = "SELECT * FROM salas ORDER BY id";
+        try (Connection conn = DBConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
 
-    @Override
-    public List<Sala> findAll() {
-        return new ArrayList<>(salas.values());
+            while (rs.next()) {
+                salas.add(new Sala(
+                        rs.getString("id"),
+                        rs.getString("nombre"),
+                        rs.getBoolean("disponible")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Error fetching all rooms", e);
+        }
+        return salas;
     }
 }

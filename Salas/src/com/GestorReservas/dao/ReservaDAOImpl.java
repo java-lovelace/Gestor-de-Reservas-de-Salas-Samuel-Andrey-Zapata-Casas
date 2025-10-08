@@ -3,6 +3,8 @@ package com.GestorReservas.dao;
 import com.GestorReservas.ConfigDB.DBConnection;
 import com.GestorReservas.Exception.DataAccessException;
 import com.GestorReservas.Model.Reserva;
+import com.GestorReservas.Model.Sala;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,15 +80,15 @@ public class ReservaDAOImpl implements ReservaDAO {
             throw new DataAccessException("Error deleting reservation with ID: " + idReserva, e);
         }
     }
-
+    // Añade este método completo a la clase
     @Override
-    public List<Reserva> findByRoomId(String idSala) throws DataAccessException {
+    public List<Reserva> findByRoomId(String roomId) throws DataAccessException {
         List<Reserva> reservations = new ArrayList<>();
-        String sql = "SELECT * FROM reservas WHERE id_sala = ?";
+        String sql = "SELECT * FROM reservas WHERE id_sala = ? ORDER BY fecha, hora_inicio";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, idSala);
+            pstmt.setString(1, roomId);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     reservations.add(new Reserva(
@@ -100,8 +102,9 @@ public class ReservaDAOImpl implements ReservaDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Error finding reservations for room ID: " + idSala, e);
+            throw new DataAccessException("Error finding reservations for room ID: " + roomId, e);
         }
         return reservations;
     }
+
 }

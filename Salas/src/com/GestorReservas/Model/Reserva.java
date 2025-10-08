@@ -37,12 +37,12 @@ public class Reserva {
     @Override
     public String toString() {
         return "--- Reservation ---" + '\n' +
-                "ID='" + idReserva + '\n' +
-                ", Room='" + idSala + '\n' +
-                ", Date=" + fecha + '\n' +
-                ", From=" + horaInicio + '\n' +
-                ", To=" + horaFin + '\n' +
-                ", Organizer='" + organizador
+                "ID:'" + idReserva + '\n' +
+                " Room:'" + idSala + '\n' +
+                " Date:" + fecha + '\n' +
+                " Init:" + horaInicio + '\n' +
+                " End:" + horaFin + '\n' +
+                " Organizer:'" + organizador
                 ;
     }
 }
